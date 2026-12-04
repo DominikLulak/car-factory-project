@@ -38,18 +38,34 @@ V rámci druhého cvičení byla aplikována rozšíření a integrace pomocí d
 
 ---
 
-### Cvičení 3: Behavioral Patterns
+### Cvičení 3: Behavioral Patterns (Řetěz kontrol a příkazy)
 
-V rámci třetího cvičení bylo chování aplikace a zpracování akcí rozšířeno o dva behaviorální návrhové vzory:
+V rámci třetího cvičení bylo zpracování registrace rozšířeno o dva behaviorální návrhové vzory:
 
 1. **Chain of Responsibility (`ConfigurationCheckHandler`)**
-   * **Účel:** Rozděluje validaci vozidla a údajů o majiteli před registrací do posloupnosti samostatných kontrolních kroků bez nutnosti psát jeden velký podmínkový blok
+   * **Účel:** Rozděluje validaci vozidla a údajů o majiteli před registrací do posloupnosti samostatných kontrolních kroků.
    * **Implementace:** Abstraktní třída `ConfigurationCheckHandler` řetězí jednotlivé kontroly (`CarConfigurationHandler`, `OwnerValidationHandler`) a postupně spouští jejich ověření.
 
 2. **Command (`Command`, `RegisterCarCommand`, `CommandExecutor`)**
-   * **Účel:** Zapouzdřuje akci registrace vozidla včetně jejich vstupních dat a kontrol do samostatného objektu příkazu, čímž odděluje spuštění akce od jejího provedení.
+   * **Účel:** Zapouzdřuje akci registrace vozidla včetně jejích vstupních dat a kontrol do samostatného objektu příkazu.
    * **Implementace:** Rozhraní `Command` s metodou `execute()`, konkrétní příkaz `RegisterCarCommand` (využívající `ConfigurationCheckHandler` a `RegistryTarget`) a spouštěč `CommandExecutor`.
 
-## Budoucí cvičení
+---
 
-*Bude doplňováno v průběhu semestru...*
+### Cvičení 4: Behavioral Patterns (Návrat stavu a pozorování události)
+
+V rámci čtvrtého a závěrečného cvičení byla přidána podpora návratu rozpracované výbavy a reakce na události v aplikaci:
+
+1. **Memento (`ConfigurationMemento`, `ConfigurationOriginator`, `ConfigurationHistory`)**
+   * **Účel:** Umožňuje uložit snímek rozpracované konfigurace výbavy a vrátit se o krok zpět bez narušení zapouzdření.
+   * **Implementace:** Snímek stavu `ConfigurationMemento`, správce aktuálního stavu `ConfigurationOriginator` a zásobník historie `ConfigurationHistory`.
+
+2. **Observer (`CarEventPublisher`, `CarEventListener`, `ConsoleAuditListener`)**
+   * **Účel:** Umožňuje reagovat na klíčové události (dokončení konfigurace, registrace vozu) přes nezávislé odběratele.
+   * **Implementace:** Rozhraní `CarEventListener`, vydavatel události `CarEventPublisher` a konkrétní posluchač `ConsoleAuditListener`.
+
+---
+
+## Stav cvičení
+
+Všechna čtyři plánovaná cvičení v rámci předmětu KNAV jsou dokončena.

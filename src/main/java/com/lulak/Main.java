@@ -15,14 +15,21 @@ import com.lulak.external.OldRegistrySystem;
 import com.lulak.factory.CarPartsFactory;
 import com.lulak.factory.OffRoadFactory;
 import com.lulak.factory.SportCarFactory;
+import com.lulak.memento.ConfigurationHistory;
+import com.lulak.memento.ConfigurationOriginator;
 import com.lulak.model.Car;
 import com.lulak.model.CarComponent;
+import com.lulak.observer.CarEventPublisher;
+import com.lulak.observer.ConsoleAuditListener;
 
 import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args){
         Scanner scanner = new Scanner(System.in);
+        CarEventPublisher eventPublisher = new CarEventPublisher();
+        eventPublisher.subscribe(new ConsoleAuditListener());
+
         System.out.println("=== Vítejte v konfigurátoru vozidel ===");
         System.out.println("Vyberte si řadu vozu");
         System.out.println("1 - Sportovní řada");
@@ -63,18 +70,46 @@ public class Main {
         System.out.println("\nVýsledek vaší konfigurace: ");
         System.out.println(car);
 
-        //2. Vyuziti decoratoru - priplatkova vybava
-        CarComponent finalVehicle = car;
+        //2. Využiti decoratoru + mementa pro možnost návratu zpět
+        ConfigurationOriginator originator = new ConfigurationOriginator(car);
+        ConfigurationHistory history = new ConfigurationHistory();
+
         System.out.println("Přejete si přikoupit Prémiové Surround Audio (+25 000 Kč)? (ano/ne):");
         if(scanner.nextLine().equalsIgnoreCase("ano")){
-            finalVehicle = new PremiumAudioDecorator(finalVehicle);
+            history.save(originator.createMemento());
+            originator.setCurrentComponent(new PremiumAudioDecorator(originator.getCurrentComponent()));
             System.out.println("-> Audio úspěšně přidáno.");
+
+            System.out.println("Chcete přidání audia vrátit zpět? (ano/ne):");
+            if(scanner.nextLine().equalsIgnoreCase("ano")){
+                originator.restore(history.undo());
+                System.out.println("-> Vráceno na stav před přidáním audia.");
+            }
         }
+
         System.out.println("Přejete si přikoupit Sportovní spoiler (+15 000 Kč)? (ano/ne):");
         if(scanner.nextLine().equalsIgnoreCase("ano")){
-            finalVehicle = new SportSpoilerDecorator(finalVehicle);
+            history.save(originator.createMemento());
+            originator.setCurrentComponent(new SportSpoilerDecorator(originator.getCurrentComponent()));
             System.out.println("-> Sportovní spoiler úspěšně přidán.");
+
+            System.out.println("Chcete přidání spoileru vrátit zpět? (ano/ne):");
+            if(scanner.nextLine().equalsIgnoreCase("ano")){
+                originator.restore(history.undo());
+                System.out.println("-> Vráceno na stav před přidáním spoileru.");
+            }
         }
+
+        if(history.canUndo()){
+            System.out.println("Chcete zrušit veškerou příplatkovou výbavu a vrátit se úplně na začátek? (ano/ne):");
+            if(scanner.nextLine().equalsIgnoreCase("ano")){
+                originator.restore(history.undoToBeginning());
+                System.out.println("-> Vráceno na počáteční konfiguraci bez příplatkové výbavy.");
+            }
+        }
+
+        CarComponent finalVehicle = originator.getCurrentComponent();
+        eventPublisher.notifyListeners("CONFIG_COMPLETED", finalVehicle.getDescription() + " | Cena: " + finalVehicle.getPrice() + " Kč");
 
         System.out.println("\nFinální specifikace a cena:");
         System.out.println("Popis: " + finalVehicle.getDescription());
@@ -97,6 +132,7 @@ public class Main {
 
             try {
                 executor.runCommand(registerCommand);
+                eventPublisher.notifyListeners("CAR_REGISTERED", "Majitel: " + owner + " | Vůz: " + car.getModelName());
             }catch (IllegalArgumentException | IllegalStateException ex){
                 System.out.println("Registrace selhala: " + ex.getMessage());
             }
