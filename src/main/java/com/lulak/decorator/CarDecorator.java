@@ -3,9 +3,12 @@ package com.lulak.decorator;
 import com.lulak.model.CarComponent;
 
 public abstract class CarDecorator implements CarComponent {
-    protected CarComponent decoratedCar;
+    private final CarComponent decoratedCar;
 
-    public CarDecorator(CarComponent decoratedCar){
+    protected CarDecorator(CarComponent decoratedCar){
+        if(decoratedCar == null){
+            throw new IllegalArgumentException("Obalované vozidlo nesmí být null");
+        }
         this.decoratedCar = decoratedCar;
     }
 

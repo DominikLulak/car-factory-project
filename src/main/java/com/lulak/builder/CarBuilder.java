@@ -34,7 +34,7 @@ public class CarBuilder {
         return this;
     }
     public CarBuilder setColor (String color){
-        if(engine == null || color.trim().isEmpty()){
+        if(color == null || color.isBlank()){
             throw new IllegalArgumentException("Barva nesmí být prázdná");
         }
         this.color = color;

@@ -10,11 +10,11 @@ public class SportSpoilerDecorator extends CarDecorator {
 
     @Override
     public String getDescription(){
-        return decoratedCar.getDescription() + " + Sportovní spoiler";
+        return super.getDescription() + " + Sportovní spoiler";
     }
 
     @Override
     public double getPrice(){
-        return decoratedCar.getPrice() + 15000.0;
+        return super.getPrice() + 15000.0;
     }
 }

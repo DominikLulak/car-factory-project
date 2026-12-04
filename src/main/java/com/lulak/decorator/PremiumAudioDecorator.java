@@ -10,11 +10,11 @@ public class PremiumAudioDecorator extends CarDecorator{
 
     @Override
     public String getDescription(){
-        return decoratedCar.getDescription() + " + Přemiové Surround Audio";
+        return super.getDescription() + " + Přemiové Surround Audio";
     }
 
     @Override
     public double getPrice(){
-        return decoratedCar.getPrice() + 25000.0;
+        return super.getPrice() + 25000.0;
     }
 }
