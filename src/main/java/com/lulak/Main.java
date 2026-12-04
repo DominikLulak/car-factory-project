@@ -79,19 +79,32 @@ public class Main {
             history.save(originator.createMemento());
             originator.setCurrentComponent(new PremiumAudioDecorator(originator.getCurrentComponent()));
             System.out.println("-> Audio úspěšně přidáno.");
+
+            System.out.println("Chcete přidání audia vrátit zpět? (ano/ne):");
+            if(scanner.nextLine().equalsIgnoreCase("ano")){
+                originator.restore(history.undo());
+                System.out.println("-> Vráceno na stav před přidáním audia.");
+            }
         }
+
         System.out.println("Přejete si přikoupit Sportovní spoiler (+15 000 Kč)? (ano/ne):");
         if(scanner.nextLine().equalsIgnoreCase("ano")){
             history.save(originator.createMemento());
             originator.setCurrentComponent(new SportSpoilerDecorator(originator.getCurrentComponent()));
             System.out.println("-> Sportovní spoiler úspěšně přidán.");
+
+            System.out.println("Chcete přidání spoileru vrátit zpět? (ano/ne):");
+            if(scanner.nextLine().equalsIgnoreCase("ano")){
+                originator.restore(history.undo());
+                System.out.println("-> Vráceno na stav před přidáním spoileru.");
+            }
         }
 
         if(history.canUndo()){
-            System.out.println("Chcete se vrátit o krok zpět v úpravě výbavy? (ano/ne):");
+            System.out.println("Chcete zrušit veškerou příplatkovou výbavu a vrátit se úplně na začátek? (ano/ne):");
             if(scanner.nextLine().equalsIgnoreCase("ano")){
-                originator.restore(history.undo());
-                System.out.println("-> Vráceno na předchozí stav konfigurace.");
+                originator.restore(history.undoToBeginning());
+                System.out.println("-> Vráceno na počáteční konfiguraci bez příplatkové výbavy.");
             }
         }
 

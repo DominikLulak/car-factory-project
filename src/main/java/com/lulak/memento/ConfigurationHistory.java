@@ -23,4 +23,13 @@ public class ConfigurationHistory {
         }
         return history.pop();
     }
+
+    public ConfigurationMemento undoToBeginning(){
+        if(history.isEmpty()){
+            throw new IllegalStateException("Není k dispozici žádný předchozí stav pro návrat zpět.");
+        }
+        ConfigurationMemento oldest = history.peekLast();
+        history.clear();
+        return oldest;
+    }
 }
