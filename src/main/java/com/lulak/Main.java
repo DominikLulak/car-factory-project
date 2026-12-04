@@ -3,6 +3,12 @@ package com.lulak;
 import com.lulak.adapter.RegistryAdapter;
 import com.lulak.adapter.RegistryTarget;
 import com.lulak.builder.CarBuilder;
+import com.lulak.chain.CarConfigurationHandler;
+import com.lulak.chain.ConfigurationCheckHandler;
+import com.lulak.chain.OwnerValidationHandler;
+import com.lulak.command.Command;
+import com.lulak.command.CommandExecutor;
+import com.lulak.command.RegisterCarCommand;
 import com.lulak.decorator.PremiumAudioDecorator;
 import com.lulak.decorator.SportSpoilerDecorator;
 import com.lulak.external.OldRegistrySystem;
@@ -74,18 +80,26 @@ public class Main {
         System.out.println("Popis: " + finalVehicle.getDescription());
         System.out.println("Celková cena: " + finalVehicle.getPrice() + " Kč");
 
-        //3. Vyuziti adapteru - registrace vozidla pres stary system
+        //3. Vyuziti adapteru, chain of responsibility a commandu - registrace vozidla
         System.out.println("\nPřejete si vůz zaregistrovat na úřadě? (ano/ne)");
         if(scanner.nextLine().equalsIgnoreCase("ano")){
             System.out.println("Zadejte jméno majitele:");
             String owner = scanner.nextLine();
 
-            //Vytvorime instanci stareho systemu a obalime ji adapterem
+            ConfigurationCheckHandler checkChain = new CarConfigurationHandler();
+            checkChain.linkWith(new OwnerValidationHandler());
+
             OldRegistrySystem oldRegistrySystem = new OldRegistrySystem();
             RegistryTarget registry = new RegistryAdapter(oldRegistrySystem);
 
-            //Registrace probehne pres jednotne rozrani
-            registry.registerCar(owner, car);
+            Command registerCommand = new RegisterCarCommand(registry, checkChain, owner, car);
+            CommandExecutor executor = new CommandExecutor();
+
+            try {
+                executor.runCommand(registerCommand);
+            }catch (IllegalArgumentException | IllegalStateException ex){
+                System.out.println("Registrace selhala: " + ex.getMessage());
+            }
         }
 
         scanner.close();
