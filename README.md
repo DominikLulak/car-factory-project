@@ -36,6 +36,20 @@ V rámci druhého cvičení byla aplikována rozšíření a integrace pomocí d
    * **Účel:** Slouží k propojení moderního objektového modelu aplikace (`Car`) se starším, neměnným externím systémem pro registraci vozidel (`OldRegistrySystem`).
    * **Implementace:** Rozhraní `RegistryTarget` definuje jednotné očekávané chování. Třída `RegistryAdapter` přebírá volání z aplikace, adaptuje data z objektu `Car` na formát požadovaný starým systémem a předává je k registraci.
 
+---
+
+### Cvičení 3: Behavioral Patterns
+
+V rámci třetího cvičení bylo chování aplikace a zpracování akcí rozšířeno o dva behaviorální návrhové vzory:
+
+1. **Chain of Responsibility (`ConfigurationCheckHandler`)**
+   * **Účel:** Rozděluje validaci vozidla a údajů o majiteli před registrací do posloupnosti samostatných kontrolních kroků bez nutnosti psát jeden velký podmínkový blok
+   * **Implementace:** Abstraktní třída `ConfigurationCheckHandler` řetězí jednotlivé kontroly (`CarConfigurationHandler`, `OwnerValidationHandler`) a postupně spouští jejich ověření.
+
+2. **Command (`Command`, `RegisterCarCommand`, `CommandExecutor`)**
+   * **Účel:** Zapouzdřuje akci registrace vozidla včetně jejich vstupních dat a kontrol do samostatného objektu příkazu, čímž odděluje spuštění akce od jejího provedení.
+   * **Implementace:** Rozhraní `Command` s metodou `execute()`, konkrétní příkaz `RegisterCarCommand` (využívající `ConfigurationCheckHandler` a `RegistryTarget`) a spouštěč `CommandExecutor`.
+
 ## Budoucí cvičení
 
 *Bude doplňováno v průběhu semestru...*
